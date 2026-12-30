@@ -1,0 +1,21 @@
+name: StrPad regression
+on:
+  push:
+    branches: ['ci/str-pad']
+permissions:
+  contents: read
+jobs:
+  scope:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        php: ['8.2', '8.5']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: ds,mbstring
+          coverage: none
+      - run: composer install --no-progress --no-interaction
+      - run: php -d memory_limit=-1 vendor/bin/phpunit tests/PHPStan/Analyser/NodeScopeResolverTest.php
